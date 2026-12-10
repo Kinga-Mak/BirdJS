@@ -55,7 +55,7 @@ window.onload = function() {
 
     // Wymusza game loop
     requestAnimationFrame(update);
-    setinterval(placePipes, 1500); // co 1,5 sekundy
+    setInterval(placePipes, 1500); // co 1,5 sekundy
     document.addEventListener("keydown", moveBird); // Przycisk wymusza funkcję moveBird
 }
 
@@ -67,7 +67,7 @@ function update() {
 
     // Wklejamy ptaszka
     velocityY += gravity;
-    bird.y += Math.max(bird.y + velocityY, 0); // ptaszek spada z grawitacją z limitem ekranu
+    bird.y = Math.max(bird.y + velocityY, 0); // ptaszek spada z grawitacją z limitem ekranu
     context.drawImage(birdImag, bird.x, bird.y, bird.width, bird.height);
 
     // Wklejamy rury
