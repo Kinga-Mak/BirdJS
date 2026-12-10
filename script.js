@@ -31,6 +31,8 @@ let bottomPipeImg;
 
 // Ruch
 let velocityX = -2; // ruch w lewo
+let velocityY = 0; // Szybkość skakania ptaszka
+let gravity = 0.4; // grawitacja
 
 window.onload = function() {
     board = document.getElementById("board");
@@ -54,6 +56,7 @@ window.onload = function() {
     // Wymusza game loop
     requestAnimationFrame(update);
     setinterval(placePipes, 1500); // co 1,5 sekundy
+    document.addEventListener("keydown", moveBird); // Przycisk wymusza funkcję moveBird
 }
 
 // Game loop
@@ -63,6 +66,8 @@ function update() {
     context.clearRect(0, 0, board.width, board.height);
 
     // Wklejamy ptaszka
+    velocityY += gravity;
+    bird.y += Math.max(bird.y + velocityY, 0); // ptaszek spada z grawitacją z limitem ekranu
     context.drawImage(birdImag, bird.x, bird.y, bird.width, bird.height);
 
     // Wklejamy rury
@@ -97,5 +102,10 @@ function placePipes() {
         passed : false,
     }
     pipeArray.push(bottomPipe); // Dodanie do tablicy
-    
+}
+
+function moveBird(e) {
+    if (e.code == "Space" || e.code == "ArrowUp" || e.code == "KeyW") { //Spacja lub strzałka w górę lub W
+        velocityY = -6; // ptaszek skacze
+    }
 }
