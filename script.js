@@ -105,6 +105,10 @@ function update() {
     context.fillStyle = "white"; // kolor wyniku
     context.font = "45px sans-serif";
     context.fillText(score, 5, 45); // wyświetlanie wyniku
+
+    if (gameOver) {
+        context.fillText("Koniec gry!", 5, 90);
+    }
 }
 
 function placePipes() {
@@ -137,8 +141,16 @@ function placePipes() {
 }
 
 function moveBird(e) {
+    // Skok
     if (e.code == "Space" || e.code == "ArrowUp" || e.code == "KeyW") { //Spacja lub strzałka w górę lub W
         velocityY = -6; // ptaszek skacze
+    }
+    // Reset gry
+    if (gameOver) {
+        bird.y = birdY; // reset położenia ptaszka
+        pipeArray = []; // reset tablicy
+        score = 0; // reset wyniku
+        gameOver = false; 
     }
 }
 
