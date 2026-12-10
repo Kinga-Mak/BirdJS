@@ -96,6 +96,11 @@ function update() {
         }
     }
 
+    // Czyszczenie niewidocznych rur
+    while (pipeArray.length > 0 && pipeArray[0].x < -pipeWidth) {
+        pipeArray.shift(); // usuwanie pierwszego elementu tablicy rur
+    }
+
     // Wynik
     context.fillStyle = "white"; // kolor wyniku
     context.font = "45px sans-serif";
