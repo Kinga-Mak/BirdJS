@@ -35,6 +35,7 @@ let velocityY = 0; // Szybkość skakania ptaszka
 let gravity = 0.4; // grawitacja
 
 let gameOver = false;
+let score = 0;
 
 window.onload = function() {
     board = document.getElementById("board");
@@ -85,10 +86,20 @@ function update() {
         pipe.x += velocityX; // przesuwanie rur w lewo
         context.drawImage(pipe.img, pipe.x, pipe.y, pipe.width, pipe.height);
 
+        if (!pipe.passed && bird.x > pipe.x + pipe.width) { //Kiedy ptaszek przeleci przez rurę
+            score += 0.5; // dodawanie 1 punktu za każdą rurę
+            pipe.passed = true;
+        }
+
         if (detectCollision(bird, pipe)) {
             gameOver = true;
         }
     }
+
+    // Wynik
+    context.fillStyle = "white"; // kolor wyniku
+    context.font = "45px sans-serif";
+    context.fillText(score, 5, 45); // wyświetlanie wyniku
 }
 
 function placePipes() {
