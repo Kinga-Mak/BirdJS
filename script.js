@@ -37,6 +37,12 @@ let gravity = 0.4; // grawitacja
 let gameOver = false;
 let score = 0;
 
+// Dźwięki
+let wingSound = new Audio("./sfx_wing.wav");
+let hitSound = new Audio("./sfx_hit.wav");
+let bgm = new Audio("./bgm_mario.mp3");
+bgm.loop = true; // pętla muzyki
+
 window.onload = function() {
     board = document.getElementById("board");
     board.width = boardWidth;
@@ -92,6 +98,7 @@ function update() {
         }
 
         if (detectCollision(bird, pipe)) {
+            hitSound.play(); // odtwarzanie dźwięku kolizji
             gameOver = true;
         }
     }
@@ -108,6 +115,8 @@ function update() {
 
     if (gameOver) {
         context.fillText("Koniec gry!", 5, 90);
+        bgm.pause(); // zatrzymanie muzyki w tle po przegraniu
+        bgm.currentTime = 0; // reset muzyki
     }
 }
 
@@ -143,14 +152,19 @@ function placePipes() {
 function moveBird(e) {
     // Skok
     if (e.code == "Space" || e.code == "ArrowUp" || e.code == "KeyW") { //Spacja lub strzałka w górę lub W
+        if (bgm.paused) {
+            bgm.play(); // odtwarzanie muzyki w tle
+        }
+        wingSound.play(); // odtwarzanie dźwięku latania
         velocityY = -6; // ptaszek skacze
-    }
-    // Reset gry
-    if (gameOver) {
-        bird.y = birdY; // reset położenia ptaszka
-        pipeArray = []; // reset tablicy
-        score = 0; // reset wyniku
-        gameOver = false; 
+
+        // Reset gry
+        if (gameOver) {
+            bird.y = birdY; // reset położenia ptaszka
+            pipeArray = []; // reset tablicy
+            score = 0; // reset wyniku
+            gameOver = false; 
+        }
     }
 }
 
