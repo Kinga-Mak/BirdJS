@@ -34,6 +34,8 @@ let velocityX = -2; // ruch w lewo
 let velocityY = 0; // Szybkość skakania ptaszka
 let gravity = 0.4; // grawitacja
 
+let gameOver = false;
+
 window.onload = function() {
     board = document.getElementById("board");
     board.width = boardWidth;
@@ -62,6 +64,9 @@ window.onload = function() {
 // Game loop
 function update() {
     requestAnimationFrame(update);
+    if (gameOver) {
+        return;
+    }
     // Czyścimy poprzednią klatkę
     context.clearRect(0, 0, board.width, board.height);
 
@@ -70,15 +75,26 @@ function update() {
     bird.y = Math.max(bird.y + velocityY, 0); // ptaszek spada z grawitacją z limitem ekranu
     context.drawImage(birdImag, bird.x, bird.y, bird.width, bird.height);
 
+    if (bird.y > board.height) { 
+        gameOver = true; // ptaszek spadł poza ekran
+    }
+
     // Wklejamy rury
     for (let i = 0; i < pipeArray.length; i++) {
         let pipe = pipeArray[i];
         pipe.x += velocityX; // przesuwanie rur w lewo
         context.drawImage(pipe.img, pipe.x, pipe.y, pipe.width, pipe.height);
+
+        if (detectCollision(bird, pipe)) {
+            gameOver = true;
+        }
     }
 }
 
 function placePipes() {
+    if (gameOver) {
+        return;
+    }
     // Losowa wysokość
     let randomPipeY = pipeY - pipeHeight / 4 - Math.random() * (pipeHeight / 2);
     let openingSpace = boardHeight / 4; // przestrzeń między rurami
@@ -108,4 +124,11 @@ function moveBird(e) {
     if (e.code == "Space" || e.code == "ArrowUp" || e.code == "KeyW") { //Spacja lub strzałka w górę lub W
         velocityY = -6; // ptaszek skacze
     }
+}
+
+function detectCollision(a, b) {
+    return a.x < b.x + b.width &&
+           a.x + a.width > b.x &&
+           a.y < b.y + b.height &&
+           a.y + a.height > b.y;
 }
