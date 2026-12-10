@@ -1,0 +1,100 @@
+// Zmienne dla planszy
+let board;
+let boardWidth = 360;
+let boardHeight = 640;
+let context;
+
+// Zmienne dla ptaszka
+let birdWidth = 34; // ptak ma 408 \ 228 px
+let birdHeight = 24;
+let birdX = boardWidth / 8;
+let birdY = boardHeight / 2;
+let birdImag;
+
+// Ptaszek
+let bird = {
+    x : birdX,
+    y : birdY,
+    width : birdWidth,
+    height : birdHeight
+}
+
+// Rury - przeszkody
+let pipeArray = [];
+let pipeWidth = 64; // 384 px na 3072 px
+let pipeHeight = 512;
+let pipeX = boardWidth;
+let pipeY = 0;
+
+let topPipeImg;
+let bottomPipeImg;
+
+// Ruch
+let velocityX = -2; // ruch w lewo
+
+window.onload = function() {
+    board = document.getElementById("board");
+    board.width = boardWidth;
+    board.height = boardHeight;
+    context = board.getContext("2d");
+
+    // Wklejanie obrazka ptaszka
+    birdImag = new Image();
+    birdImag.src = "./flappybird.png";
+    birdImag.onload = function() {
+    context.drawImage(birdImag, bird.x, bird.y, bird.width, bird.height);
+    }
+
+    // Wklejanie obrazków rur
+    topPipeImg = new Image();
+    topPipeImg.src = "./toppipe.png";
+    bottomPipeImg = new Image();
+    bottomPipeImg.src = "./bottompipe.png";
+
+    // Wymusza game loop
+    requestAnimationFrame(update);
+    setinterval(placePipes, 1500); // co 1,5 sekundy
+}
+
+// Game loop
+function update() {
+    requestAnimationFrame(update);
+    // Czyścimy poprzednią klatkę
+    context.clearRect(0, 0, board.width, board.height);
+
+    // Wklejamy ptaszka
+    context.drawImage(birdImag, bird.x, bird.y, bird.width, bird.height);
+
+    // Wklejamy rury
+    for (let i = 0; i < pipeArray.length; i++) {
+        let pipe = pipeArray[i];
+        pipe.x += velocityX; // przesuwanie rur w lewo
+        context.drawImage(pipe.img, pipe.x, pipe.y, pipe.width, pipe.height);
+    }
+}
+
+function placePipes() {
+    // Losowa wysokość
+    let randomPipeY = pipeY - pipeHeight / 4 - Math.random() * (pipeHeight / 2);
+    let openingSpace = boardHeight / 4; // przestrzeń między rurami
+
+    let topPipe = {
+        img : topPipeImg,
+        x : pipeX,
+        y : randomPipeY,
+        width : pipeWidth,
+        height : pipeHeight,
+        passed : false, 
+    }
+    pipeArray.push(topPipe); // Dodanie do tablicy
+
+    let bottomPipe = {
+        img : bottomPipeImg,
+        x : pipeX,
+        y : randomPipeY + pipeHeight + openingSpace,
+        width : pipeWidth,
+        height : pipeHeight,
+        passed : false,
+    }
+    pipeArray.push(bottomPipe); // Dodanie do tablicy
+}
