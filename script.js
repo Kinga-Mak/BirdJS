@@ -97,4 +97,5 @@ function placePipes() {
         passed : false,
     }
     pipeArray.push(bottomPipe); // Dodanie do tablicy
+    
 }
