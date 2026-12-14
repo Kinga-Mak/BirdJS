@@ -89,9 +89,9 @@ window.onload = function() {
     bottomPipeImg.src = "./bottompipe.png";
 
     // Wymusza game loop
-    requestAnimationFrame(update);
-    setInterval(placePipes, 1500); // co 1,5 sekundy
-    document.addEventListener("keydown", moveBird); // Przycisk wymusza funkcję moveBird
+    requestAnimationFrame(gameLoop);
+    document.addEventListener("keydown", handleKey);
+    board.addEventListener("click", handleClick);
 }
 
 // Game loop
@@ -334,7 +334,7 @@ function loadRecord() {
     try {
         return Number(localStorage.getItem("flappyRecord")) || 0;
     } catch (e) {
-        return o;
+        return 0;
     }
 }
 
