@@ -25,6 +25,12 @@ let pipeWidth = 64; // 384 px na 3072 px
 let pipeHeight = 512;
 let pipeX = boardWidth;
 let pipeY = 0;
+let pipeTimer = 0;
+
+// Gra liczy 60 fps niezależnie od monitora
+let stepTime = 1000 / 60;
+let lastTime; // czas poprzedniej klatki
+let waitingTime = 0; // czas oczekiwania na kolejną klatkę
 
 let topPipeImg;
 let bottomPipeImg;
@@ -33,9 +39,29 @@ let bottomPipeImg;
 let velocityX = -2; // ruch w lewo
 let velocityY = 0; // Szybkość skakania ptaszka
 let gravity = 0.4; // grawitacja
+let baseSpeed = 2; // prędkość przesuwania rur
+let speedStep = 0.3; // przyspieszenie przesuwania rur na kolejnych poziomach
 
-let gameOver = false;
+// let gameOver = false;
+let gameState = "menu"; // menu, playing, gameover, ready, exit, levelcomplete
 let score = 0;
+
+// Rekord
+let record = loadRecord();
+let newRecord = false; // Czy pobito rekord
+
+// Poziomy
+let level = 1;
+let pipesPerLevel = 3; // + liczba rur do przejścia na każdy kolejny poziom
+let maxLevel = 3; // Maksymalny poziom na ukończenie gry
+let endTime = 0; // Czas zakończenia poziomu
+
+// Przyciski / Menu
+let startButton = { x : 100, y : 380, width : 160, height : 50 };
+let nextButton = { x : 50, y : 380, width : 260, height : 50 };
+let menuButton = { x : 100, y : 445, width : 160, height : 50 };
+let restartButton = { x : 100, y : 445, width : 160, height : 50 };
+let exitButton = { x : 100, y : 510, width : 160, height : 50 };
 
 // Dźwięki
 let wingSound = new Audio("./sfx_wing.wav");
