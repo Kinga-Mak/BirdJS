@@ -179,6 +179,36 @@ function update() {
     }
 }
 
+// Menu
+function drawMenu() {
+    context.clearRect(0, 0, board.width, board.height);
+    context.textAlign = "center";
+    context.fillStyle = "white";
+    context.font = "bold 48px sans-serif";
+    context.fillText("Flappy Bird", boardWidth / 2, 160);
+
+    // Zasady gry
+    context.font = "16px sans-serif";
+    context.fillText("Przelatuj między rurami i ich nie dotykaj.", boardWidth / 2, 195);
+    context.fillText("Wygraj wszystkie " + maxLevel + " poziomy, aby ukończyć grę!", boardWidth / 2, 218);
+
+    let offset = Math.sin(Date.now() / 250) * 8; // animacja ptaszka
+    context.drawImage(birdImag, boardWidth / 2 - birdWidth, 240 + offset, birdWidth * 2, birdHeight * 2);
+
+    context.fillStyle = "white";
+    context.font = "24px sans-serif";
+    context.fillText("Poziom " + level + "  |  Rekord: " + record, boardWidth / 2, 350);
+
+    // Przyciski
+    drawButton(startButton, "Graj");
+    drawButton(restartButton, "Restart");
+    drawButton(exitButton, "Zakończ");
+
+    context.fillStyle = "white";
+    context.font = "16px sans-serif";
+    context.fillText("Spacja / W / strzałka w górę - skok", boardWidth / 2, 600);
+}
+
 function placePipes() {
     if (gameOver) {
         return;
