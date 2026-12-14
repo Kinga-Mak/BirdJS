@@ -209,8 +209,159 @@ function drawMenu() {
     context.fillText("Spacja / W / strzałka w górę - skok", boardWidth / 2, 600);
 }
 
+// Ptaszek czeka przed startem
+function drawReady() {
+    context.clearRect(0, 0, board.width, board.height);
+    context.drawImage(birdImag, bird.x, bird.y, bird.width, bird.height);
+
+    context.textAlign = "center";
+    context.fillStyle = "white";
+    context.font = "bold 36px sans-serif";
+    context.fillText("Przygotuj się!", boardWidth / 2, 200);
+    context.font = "24px sans-serif";
+    context.fillText("Poziom " + level + " - rury: " + levelGoal(), boardWidth / 2, 245);
+    context.font = "16px sans-serif";
+    context.fillText("Naciśnij spację, aby rozpocząć.", boardWidth / 2, 400);
+}
+
+function drawButton(button, text) {
+    context.fillStyle = "#e86101";
+    context.fillRect(button.x, button.y, button.width, button.height);
+    context.strokeStyle = "white";
+    context.lineWidth = 3;
+    context.strokeRect(button.x, button.y, button.width, button.height);
+
+    context.textAlign = "center";
+    context.fillStyle = "white";
+    context.font = "bold 28px sans-serif";
+    context.fillText(text, button.x + button.width / 2, button.y + 35);
+}
+
+// Przygotowuje grę
+function startGame() {
+    bird.y = birdY; // reset położenia ptaszka
+    velocityY = 0; 
+    pipeArray = []; // reset tablicy rur
+    score = 0; // reset wyniku
+    newRecord = false; 
+    velocityX = -(baseSpeed + (level - 1) * speedStep); // prędkość rur w zależności od poziomu
+    pipeTimer = 0; 
+    gameState = "ready"; // zmiana stanu gry 
+}
+
+// Pierwszy skok rozpoczynający grę
+function jump() {
+    if (gameState === "ready") {
+        gameState = "playing"; // zmiana stanu gry
+        bgm.play(); // odtwarzanie muzyki w tle
+    }
+    wingSound.play(); // odtwarzanie dźwięku latania
+    velocityY = -6; // ptaszek leci
+}
+
+// Wyjście z gry
+function exitGame() {
+    gameState = "exit"; // zmiana stanu gry
+    level = 1; 
+
+    context.clearRect(0, 0, board.width, board.height);
+    context.textAlign = "center";
+    context.fillStyle = "white";
+    context.font = "36px sans-serif";
+    context.fillText("Dzięki za grę!", boardWidth / 2, 280);
+    context.font = "16px sans-serif";
+    context.fillText("Możesz zamknąć kartę.", boardWidth / 2, 320);
+    context.fillText("Kliknij, aby wrócić do menu.", boardWidth / 2, 345);
+}
+
+// Zaczyna grę od 1 poziomu
+function restartGame() {
+    level = 1;
+    startGame();
+}
+
+// Ilość rur na ukończenie poziomu
+function levelGoal() {
+    return level * pipesPerLevel;
+}
+
+// Zatrzymanie rundy
+function stopRound() {
+    endTime = Date.now();
+    bgm.pause(); // zatrzymanie muzyki w tle
+    bgm.currentTime = 0; // reset muzyki
+}
+
+function completeLevel() {
+    gameState = "levelcomplete"; // zmiana stanu gry
+    stopRound(); // zatrzymanie rundy
+
+    context.textAlign = "center";
+    context.fillStyle = "white";
+    let won = level == maxLevel; // sprawdzenie czy to ostatni poziom
+
+    context.font = "bold 40px sans-serif";
+    context.fillText(won ? "Wygrana!" : "Gratulacje!", boardWidth / 2, 210);
+    context.font = "24px sans-serif";
+    context.fillText(won ? "Wszystkie poziomy za Tobą" : "Poziom " + level + " ukończony", boardWidth / 2, 255);
+    context.font = "18px sans-serif";
+    context.fillText(won ? "Spacja - od nowa, Esc - menu" : "Spacja - następny poziom, Esc - menu", boardWidth / 2, 300);
+    drawRecord();
+    drawButton(nextButton, won ? "Od nowa" : "Następny poziom");
+    drawButton(menuButton, "Menu");
+
+    level = won ? 1 : level + 1; // po wygranej wraca na poziom 1
+}
+
+// Koniec gry
+function endGame() {
+    gameState = "gameover"; // zmiana stanu gry
+    stopRound(); 
+
+    context.textAlign = "center";
+    context.fillStyle = "white";
+    context.font = "45px sans-serif";
+    context.fillText("Koniec gry!", boardWidth / 2, 250);
+    context.font = "18px sans-serif";
+    context.fillText("Spacja - jeszcze raz, Esc - menu", boardWidth / 2, 300);
+    drawRecord();
+    drawButton(nextButton, "Powtórz");
+    drawButton(menuButton, "Menu");
+}
+
+// Odczytanie rekordu
+function loadRecord() {
+    try {
+        return Number(localStorage.getItem("flappyRecord")) || 0;
+    } catch (e) {
+        return o;
+    }
+}
+
+// Zapisuje nowy rekord
+function checkRecord() {
+    let pipes = Math.floor(score); // liczba rur
+    if (pipes > record) {
+        record = pipes;
+        newRecord = true;
+        try {
+            localStorage.setItem("flappyRecord", record);
+        } catch (e) {
+            // Nie można zapisać rekordu
+        }
+    }
+}
+
+// Wypisanie rekordu
+function drawRecord() {
+    context.textAlign = "center";
+    context.fillStyle = "white";
+    context.font = "bold 22px sans-serif";
+    context.fillText((newRecord ? "Nowy rekord: " : "Rekord: ") + record, boardWidth / 2, 345);
+}
+
 function placePipes() {
-    if (gameOver) {
+    if (gameState !== "playing") {
         return;
     }
     // Losowa wysokość
