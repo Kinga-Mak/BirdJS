@@ -389,21 +389,47 @@ function placePipes() {
     pipeArray.push(bottomPipe); // Dodanie do tablicy
 }
 
-function moveBird(e) {
-    // Skok
-    if (e.code == "Space" || e.code == "ArrowUp" || e.code == "KeyW") { //Spacja lub strzałka w górę lub W
-        if (bgm.paused) {
-            bgm.play(); // odtwarzanie muzyki w tle
+function handleKey(e) {
+    if (gameState == "exit") {
+        return; // po zakończeniu gry klawisze nie działają
+    }
+    let roundOver = gameState == "gameover" || gameState == "levelcomplete";
+    if (e.repeat) {
+        return; // trzymanie klawisza liczy się tylko raz
+    }
+    if (e.code == "Escape" && (roundOver || gameState == "ready")) {
+        gameState = "menu";
+        return;
+    }
+    // Skok: spacja, strzałka w górę lub W
+    if (e.code == "Space" || e.code == "ArrowUp" || e.code == "KeyW") {
+        if (gameState == "ready" || gameState == "playing") {
+            jump();
+        } else if (!roundOver || Date.now() - endTime > 800) {
+            startGame();
         }
-        wingSound.play(); // odtwarzanie dźwięku latania
-        velocityY = -6; // ptaszek skacze
+    }
+}
 
-        // Reset gry
-        if (gameOver) {
-            bird.y = birdY; // reset położenia ptaszka
-            pipeArray = []; // reset tablicy
-            score = 0; // reset wyniku
-            gameOver = false; 
+function handleClick(e) {
+    let rect = board.getBoundingClientRect();
+    let point = { x : e.clientX - rect.left, y : e.clientY - rect.top, width : 1, height : 1 };
+
+     if (gameState == "ready" || gameState == "playing") {
+        jump(); // kliknięcie też skacze
+    } else if (gameState == "exit") {
+        gameState = "menu";
+    } else if (gameState == "menu" && detectCollision(point, exitButton)) {
+        exitGame();
+    } else if (gameState == "menu" && detectCollision(point, startButton)) {
+        startGame();
+    } else if (gameState == "menu" && detectCollision(point, restartButton)) {
+        restartGame();
+    } else if (gameState == "gameover" || gameState == "levelcomplete") {
+        if (detectCollision(point, nextButton)) {
+            startGame();
+        } else if (detectCollision(point, menuButton)) {
+            gameState = "menu";
         }
     }
 }
