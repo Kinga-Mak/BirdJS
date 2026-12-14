@@ -95,9 +95,32 @@ window.onload = function() {
 }
 
 // Game loop
+function gameLoop(time) {
+    requestAnimationFrame(gameLoop);
+    if (lastTime === undefined) {
+        lastTime = time;
+    }
+    // limit 100 ms
+    waitingTime += Math.min(time - lastTime, 100);
+    lastTime = time;
+
+    while (waitingTime >= stepTime) {
+        update();
+        waitingTime -= stepTime;
+    }
+}
+
+// Jeden krok gry
 function update() {
-    requestAnimationFrame(update);
-    if (gameOver) {
+    if (gameState === "menu") {
+        drawMenu();
+        return;
+    }
+    if (gameState === "ready") {
+        drawReady();
+        return;
+    }
+    if (gameState === "gameover" || gameState === "levelcomplete" || gameState === "exit") {
         return;
     }
     // Czyścimy poprzednią klatkę
@@ -108,9 +131,7 @@ function update() {
     bird.y = Math.max(bird.y + velocityY, 0); // ptaszek spada z grawitacją z limitem ekranu
     context.drawImage(birdImag, bird.x, bird.y, bird.width, bird.height);
 
-    if (bird.y > board.height) { 
-        gameOver = true; // ptaszek spadł poza ekran
-    }
+    let dead = bird.y > board.height; // ptaszek spadł poza ekran
 
     // Wklejamy rury
     for (let i = 0; i < pipeArray.length; i++) {
