@@ -133,6 +133,13 @@ function update() {
 
     let dead = bird.y > board.height; // ptaszek spadł poza ekran
 
+    // Szybkość rur w zależności od poziomu
+    pipeTimer++;
+    if (pipeTimer >= 180 / -velocityX) {
+        placePipes();
+        pipeTimer = 0;
+    }
+
     // Wklejamy rury
     for (let i = 0; i < pipeArray.length; i++) {
         let pipe = pipeArray[i];
@@ -142,11 +149,12 @@ function update() {
         if (!pipe.passed && bird.x > pipe.x + pipe.width) { //Kiedy ptaszek przeleci przez rurę
             score += 0.5; // dodawanie 1 punktu za każdą rurę
             pipe.passed = true;
+            checkRecord(); // sprawdzanie rekordu
         }
 
         if (detectCollision(bird, pipe)) {
             hitSound.play(); // odtwarzanie dźwięku kolizji
-            gameOver = true;
+            dead = true;
         }
     }
 
@@ -156,14 +164,18 @@ function update() {
     }
 
     // Wynik
+    context.textAlign = "left";
     context.fillStyle = "white"; // kolor wyniku
     context.font = "45px sans-serif";
-    context.fillText(score, 5, 45); // wyświetlanie wyniku
+    context.fillText(score + " / " + levelGoal(), 5, 45); // wynik i cel poziomu
+    context.font = "20px sans-serif";
+    context.fillText("Poziom " + level, 5, 75);
 
-    if (gameOver) {
-        context.fillText("Koniec gry!", 5, 90);
-        bgm.pause(); // zatrzymanie muzyki w tle po przegraniu
-        bgm.currentTime = 0; // reset muzyki
+    if (dead) {
+        endGame();
+    }
+    else if (score >= levelGoal()) {
+        completeLevel();
     }
 }
 
